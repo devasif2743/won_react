@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Gaming-themed design system with dark aesthetics and neon accents */
+
+@layer base {
+  :root {
+    /* Gaming Dark Theme */
+    --background: 220 15% 8%;
+    --foreground: 210 40% 98%;
+
+    --card: 220 15% 12%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 220 15% 12%;
+    --popover-foreground: 210 40% 98%;
+
+    /* Gaming Purple Primary */
+    --primary: 270 91% 65%;
+    --primary-foreground: 220 15% 8%;
+    --primary-glow: 270 91% 75%;
+
+    /* Gaming Blue Secondary */
+    --secondary: 220 15% 18%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 220 15% 15%;
+    --muted-foreground: 215 16% 65%;
+
+    /* Gaming Cyan Accent */
+    --accent: 190 100% 50%;
+    --accent-foreground: 220 15% 8%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 220 15% 20%;
+    --input: 220 15% 18%;
+    --ring: 270 91% 65%;
+
+    --radius: 0.75rem;
+
+    /* Gaming Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    --gradient-gaming: linear-gradient(135deg, hsl(270 91% 65%), hsl(190 100% 50%));
+    --gradient-card: linear-gradient(135deg, hsl(220 15% 12%), hsl(220 15% 18%));
+    
+    /* Gaming Effects */
+    --shadow-neon: 0 0 20px hsl(var(--primary) / 0.5);
+    --shadow-card: 0 8px 32px hsl(220 15% 4% / 0.8);
+    --glow-primary: 0 0 40px hsl(var(--primary) / 0.3);
+    
+    /* Animations */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+}
+
+@layer components {
+  .btn-gaming {
+    @apply bg-gradient-to-r from-primary to-primary-glow text-primary-foreground 
+           hover:shadow-[0_0_20px_hsl(var(--primary)/0.5)] transition-all duration-300
+           hover:scale-105 font-semibold;
+  }
+  
+  .card-gaming {
+    @apply bg-card border border-border/50 backdrop-blur-sm
+           hover:border-primary/30 transition-all duration-300
+           hover:shadow-[0_8px_32px_hsl(220_15%_4%/0.8)];
+  }
+  
+  .glow-text {
+    @apply text-primary drop-shadow-[0_0_10px_hsl(var(--primary)/0.5)];
+  }
+  
+  .nav-link {
+    @apply relative transition-colors hover:text-primary
+           after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 
+           after:bg-primary after:transition-all after:duration-300
+           hover:after:w-full;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
