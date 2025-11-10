@@ -1,6 +1,6 @@
 import axios from "axios";
 // import Swal from "sweetalert2";
-// http://192.168.29.83:8000/api/web-login
+// http://192.168.29.83:8000/api/web-login dfdjghdjghdjgh
 const api=axios.create({
    //  baseURL:'http://192.168.31.221:8000/api',
    //  baseURL:'http://127.0.0.1:8000/api',
@@ -10,7 +10,6 @@ const api=axios.create({
    
         },
 })
-
 
 api.interceptors.request.use(
   (config) => {
@@ -23,9 +22,6 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-
-
-
 api.interceptors.response.use(
   (response) => response,
   (error) => {
@@ -35,7 +31,6 @@ api.interceptors.response.use(
       localStorage.removeItem("access_token");
       localStorage.removeItem("user_details");
 
-    
       window.location.href = "/";
 
     }
@@ -43,9 +38,6 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
-
-
-
 
 export const loginWeb= async (payload)=>{
      const response= await api.post('web-login',payload);
@@ -61,7 +53,6 @@ export const updateOrderHandover = async (id, payload) => {
   return await api.put(`admin/orders/${id}/handover`, payload);
 };
 
-
 export const addCategorys= async (payload)=>{
      const response= await api.post('admin/add-category',payload);
      return response;
@@ -72,18 +63,15 @@ export const listCategories = async (id) => {
   return response;
 };
 
-
 export const updateCategorys = async (id, payload) => {
   const response = await api.put(`admin/update-category/${id}`, payload);
   return response.data;
 };
 
-
 export const deleteCategorys = async (id) => {
   const response = await api.delete(`admin/delete-category/${id}`);
   return response;
 };
-
 
 export const addNewGame= async (payload)=>{
      const response= await api.post('admin/add-game',payload);
@@ -96,13 +84,10 @@ export const listGames = async (id) => {
   return response;
 };
 
-
-
 export const updategames = async (id, payload) => {
   const response = await api.put(`admin/update-game/${id}`, payload);
   return response.data;
 };
-
 
 export const deletegames = async (id) => {
   const response = await api.delete(`admin/delete-game/${id}`);
@@ -121,19 +106,15 @@ export const listProducts = async (id) => {
   return response;
 };
 
-
-
 export const updateProducts = async (id, payload) => {
   const response = await api.put(`admin/update-product/${id}`, payload);
   return response.data;
 };
 
-
 export const deleteProducts = async (id) => {
   const response = await api.delete(`admin/delete-product/${id}`);
   return response;
 };
-
 
 export const dashboardList = async (id) => {
   const endpoint = id ? `admin/dashboard/${id}` : 'admin/dashboard';
@@ -141,18 +122,13 @@ export const dashboardList = async (id) => {
   return response;
 };
 
-
 // dashboard
 // order
-
-
 
 export const addNewOrder= async (payload)=>{
      const response= await api.post('admin/add-order',payload);
      return response;
 }
-
-
 
 export const orderList = async (id) => {
   const endpoint = id ? `admin/list-orders/${id}` : 'admin/list-orders';
@@ -165,33 +141,15 @@ export const updateOrderNewStatus = async (id, payload) => {
   return response.data;
 };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 export const customer_store= async (payload)=>{
      const response= await api.post('admin/add-customer',payload);
      return response;
 }
 
-
-
 export const list_customers= async ()=>{
      const response= await api.get('admin/list-customer');
      return response;
 }
-
-
 
 export const list_project_by_customer_id=async(id)=>{
     const response= await api.get(`admin/list-project-by-customer-id/${id}`);
@@ -209,7 +167,6 @@ export const list_customer= async (id)=>{
 } 
 
 export function customer_update(payload) {
-
 
    return api.put(`admin/customer-update/${payload.id}`, payload);
 }
@@ -233,7 +190,6 @@ export function update_stage(payload) {
    return api.put(`admin/projects-domain-update/${payload.id}`, payload);
 }
 
-
 export function update_hosting_stage(payload) {
    return api.put(`admin/projects-hosting-update/${payload.id}`, payload);
 }
@@ -250,11 +206,9 @@ export function update_balance_stage(payload) {
    return api.put(`admin/projects-balance-update/${payload.id}`, payload);
 }
 
-
 export function update_stage_update(payload) {
    return api.put(`admin/projects-stage-update/${payload.id}`, payload);
 }
-
 
 export function update_document(payload) {
    return api.post(`admin/project-document`, payload);
@@ -273,7 +227,6 @@ export const get_all_salesTeam= async (id)=>{
 export function update_project(formData) {
    return api.post(`admin/project-update`, formData);
 }
-
 
 export function create_staff(payload){
    return api.post('admin/create-staff',payload);
@@ -311,7 +264,6 @@ export function create_invoice(payload){
    return api.post('admin/create-invoice',payload);
 }
 
-
 export function list_invoice(){
    return api.get('admin/list-invoice');
 }
@@ -320,11 +272,9 @@ export function list_invoice_id(id){
    return api.get(`admin/list-invoice/${id}`);
 }
 
-
 export function list_invoice_ids(id){
    return api.get(`admin/list-invoices/${id}`);
 }
-
 
 export function create_payment(formData) {
 
@@ -338,7 +288,6 @@ export function create_payment(formData) {
 export function invoices_update(id,payload){
    return api.put(`admin/invoices-update/${id}`,payload);
 }
-
 
 export function create_expanses(payload){
    return api.post('admin/create-expanses',payload);
@@ -360,9 +309,6 @@ export function project_status_update(payload){
    return api.post('admin/project-status-update',payload);
 }
 
-
-
-
 export function update_expense(id, payload) {
   return api.post(`admin/update-expanses/${id}`, payload);
 }
@@ -371,15 +317,7 @@ export function delete_expanses(id) {
   return api.delete(`admin/delete-expanses/${id}`);
 }
 
-
-
 //delete-expanses
-
-
-
-
-
-
 
 // below for chat integration
 export function Incomingmessages(){
@@ -389,20 +327,14 @@ export function Incomingmessages(){
 export const getMessagesBetweenUsers = (userId) =>
   api.get(`admin/messages?user_id=${userId}`);
 
-
 export function sentMessage(payload){
    return api.post('admin/messages',payload);
 }
-
-
 
 //Incomingmessages
 //   api.get('/messages').then(res => setMessages(res.data));
 
 //project-status-update
-
-
-
 
 //list-expanses
 
@@ -419,16 +351,9 @@ export function sentMessage(payload){
 //update_project
 // rojects-stage-update
 
-
-
-
-
     // Route::put('/projects-hosting-update/{id}',      [ProjectController::class, 'updateHosting']);
     // Route::put('/projects-design-update/{id}',      [ProjectController::class, 'updateDesign']);
     // Route::put('/projects-live-update/{id}',      [ProjectController::class, 'updateMadeLive']);
     // Route::put('/projects-balance-update/{id}',      [ProjectController::class, 'updateBalanceAsked']);
-
-
-
 
 export default api;
