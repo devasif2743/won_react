@@ -18,6 +18,9 @@ interface Order {
   status: string;
   staffId: string;
   created_at: string;
+  discountAmount?: number;
+  discountType?: "percent" | "value";
+  discountValue?: number;
 }
 
 export default function OrderHistory() {
@@ -85,7 +88,7 @@ export default function OrderHistory() {
       console.error("Invalid items JSON", e);
     }
 
-    const itemsHtml = items.map((item: any, i: number) => `
+    const itemsHtml = items.map((item: any) => `
       <tr>
         <td>${item.name}</td>
         <td>${item.quantity}</td>
@@ -94,25 +97,29 @@ export default function OrderHistory() {
       </tr>
     `).join("");
 
-    // Safe totals + GST breakdown
+    // Totals
     const subtotal = items.reduce((sum, it) => sum + (Number(it.price) * Number(it.quantity)), 0);
-    const tax = subtotal * 0.18;
-    const total = Number(order.total) || subtotal + tax;
+    const discountAmount = order?.discountAmount ? Number(order.discountAmount) : 0;
+    const tax = (subtotal - discountAmount) * 0.18;
+    const total = Number(order.total) || (subtotal - discountAmount + tax);
 
     const styles = format === "pos"
       ? `
         body { font-family: monospace; font-size: 12px; width: 80mm; }
-        h2 { text-align: center; }
-        table { width: 100%; border-collapse: collapse; }
-        td, th { padding: 4px; border-bottom: 1px dashed #000; }
+        .header { text-align: center; }
+        .logo { width: 50px; margin: 0 auto 6px; display:block; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        td, th { padding: 4px; border-bottom: 1px dashed #000; text-align:left; }
       `
       : `
-        body { font-family: Arial, sans-serif; padding: 20px; font-size: 14px; }
-        h2 { text-align: center; margin-bottom: 16px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        td, th { border: 1px solid #ddd; padding: 8px; }
-        th { background: #f5f5f5; }
-        .total { font-weight: bold; font-size: 16px; margin-top: 10px; }
+        body { font-family: Arial, sans-serif; padding: 20px; font-size: 14px; color: #333; }
+        .header { text-align: center; margin-bottom: 10px; }
+        .logo { width: 80px; margin: 0 auto 10px; display:block; }
+        h2 { margin: 0; font-size: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        td, th { border: 1px solid #ddd; padding: 8px; text-align:left; }
+        th { background: #f8f9fa; font-weight: bold; }
+        tfoot td { font-weight:bold; }
       `;
 
     win.document.write(`
@@ -122,19 +129,46 @@ export default function OrderHistory() {
           <style>${styles}</style>
         </head>
         <body>
-          <h2>WON GAMES - Order Receipt</h2>
+          <div class="header">
+            <img src="/logo.svg" alt="Logo" class="logo" />
+            <h2>WON GAMES - Order Receipt</h2>
+          </div>
+
           <p><b>Order ID:</b> ${order.customerId}</p>
           <p><b>Customer:</b> ${order.customerName} (+91 ${order.customerMobile})</p>
           <p><b>Date:</b> ${new Date(order.created_at).toLocaleString("en-IN")}</p>
+
           <table>
             <thead>
               <tr><th>Item</th><th>Qty</th><th>Price</th><th>Slot</th></tr>
             </thead>
             <tbody>${itemsHtml}</tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" style="text-align:right;">Subtotal</td>
+                <td>₹${subtotal.toFixed(2)}</td>
+              </tr>
+              ${discountAmount > 0 ? `
+                <tr>
+                  <td colspan="3" style="text-align:right;">Discount ${order?.discountType === "percent" ? `(${order.discountValue}%)` : ""}</td>
+                  <td>-₹${discountAmount.toFixed(2)}</td>
+                </tr>
+              ` : ""}
+              <tr>
+                <td colspan="3" style="text-align:right;">GST (18%)</td>
+                <td>₹${tax.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <td colspan="3" style="text-align:right;">TOTAL</td>
+                <td>₹${total.toFixed(2)}</td>
+              </tr>
+            </tfoot>
           </table>
-          <p>Subtotal: ₹${subtotal.toFixed(2)}</p>
-          <p>GST (18%): ₹${tax.toFixed(2)}</p>
-          <p class="total">TOTAL: ₹${total.toFixed(2)}</p>
+
+          <div class="footer">
+            <p>Thank you for shopping with WON GAMES 🎮</p>
+            <p>Visit Again!</p>
+          </div>
         </body>
       </html>
     `);

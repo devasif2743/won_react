@@ -29,10 +29,32 @@ export const Navbar = () => {
       <div className="container mx-auto px-2 sm:px-4">
         <div className="flex items-center justify-between h-14 sm:h-16">
           {/* Logo */}
-          <Link to="/" className="text-base sm:text-xl font-gaming font-bold text-foreground glow-text truncate">
+
+
+
+
+          {/* <Link to="/" className="text-base sm:text-xl font-gaming font-bold text-foreground glow-text truncate">
             <span className="hidden sm:inline">WORLD ON NEON</span>
             <span className="sm:hidden">GV POS</span>
-          </Link>
+          </Link> */}
+
+          {/* Logo */}
+<Link 
+  to="/" 
+  className="flex items-center gap-2 text-base sm:text-xl font-gaming font-bold text-foreground glow-text truncate"
+>
+  {/* Add your logo image */}
+  <img 
+    src="/logo.svg"   // 👈 replace with your logo path
+    alt="World on Neon Logo"
+    className="h-8 w-auto sm:h-10"  // responsive sizing
+  />
+
+  {/* Optional text beside logo */}
+  {/* <span className="hidden sm:inline">WORLD ON NEON</span>
+  <span className="sm:hidden">GV POS</span> */}
+</Link>
+
           
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center space-x-6">

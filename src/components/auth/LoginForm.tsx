@@ -7,11 +7,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/contexts/AuthContext';
 import { UserRole } from '@/types/auth';
 import { useToast } from '@/hooks/use-toast';
-import { Shield, Users } from 'lucide-react';
+import { Shield, Users,Eye, EyeOff } from 'lucide-react';
+
 
 export const LoginForm = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { login } = useAuth();
   const { toast } = useToast();
@@ -56,10 +58,25 @@ export const LoginForm = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-muted p-4">
       <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
+        {/* <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold">WON - POS System Login</CardTitle>
           <CardDescription>Choose your login type to continue</CardDescription>
-        </CardHeader>
+        </CardHeader> */}
+
+        <CardHeader className="text-center space-y-4">
+  {/* Logo */}
+  <div className="flex justify-center">
+    <img 
+      src="/logo.svg"   // 👈 put your logo in /public/logo.png
+      alt="WON Logo"
+      className="h-16 w-auto drop-shadow-md"
+    />
+  </div>
+
+  <CardTitle className="text-2xl font-bold">POS System Login</CardTitle>
+  <CardDescription>Choose your login type to continue</CardDescription>
+</CardHeader>
+
         <CardContent>
           <Tabs defaultValue="staff" className="w-full">
             <TabsList className="grid w-full grid-cols-2">
@@ -84,15 +101,27 @@ export const LoginForm = () => {
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
-              <div className="space-y-2">
+             
+
+               <div className="space-y-2">
                 <Label htmlFor="staff-password">Password</Label>
-                <Input
-                  id="staff-password"
-                  type="password"
-                  placeholder="Enter password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
+                <div className="relative">
+                  <Input
+                    id="staff-password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Enter password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pr-10" // add padding for the icon
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
               </div>
               <div className="space-y-2">
                 <Button 
@@ -123,7 +152,7 @@ export const LoginForm = () => {
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </div>
-              <div className="space-y-2">
+              {/* <div className="space-y-2">
                 <Label htmlFor="admin-password">Password</Label>
                 <Input
                   id="admin-password"
@@ -132,7 +161,28 @@ export const LoginForm = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
-              </div>
+              </div> */}
+
+               <div className="space-y-2">
+                  <Label htmlFor="staff-password">Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="admin-password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Enter password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="pr-10" // add padding for the icon
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500"
+                    >
+                      {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                  </div>
+                </div>
               <div className="space-y-2">
                 <Button 
                   className="w-full" 

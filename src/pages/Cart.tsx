@@ -20,9 +20,24 @@ const Cart = () => {
   const [customerEmail, setCustomerEmail] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
 
+  // discount state
+  const [discountType, setDiscountType] = useState<'percent' | 'value'>('percent');
+  const [discountValue, setDiscountValue] = useState(0);
+
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const tax = subtotal * 0.18; // 18% GST
-  const total = subtotal + tax;
+
+  // discount calculation
+  const discountAmount =
+    discountType === 'percent'
+      ? (subtotal * discountValue) / 100
+      : discountValue;
+
+  const afterDiscount = Math.max(subtotal - discountAmount, 0);
+
+  // GST applied after discount
+  const tax = afterDiscount * 0.18;
+  // const total = afterDiscount + tax;
+  const total = afterDiscount ;
 
   const handleQuantityChange = (itemId: string, newQuantity: number) => {
     if (newQuantity < 1) {
@@ -52,6 +67,10 @@ const Cart = () => {
         customerEmail,
         items: [...cart],
         subtotal,
+        discountType,
+        discountValue,
+        discountAmount,
+        afterDiscount,
         tax,
         total,
         status: 'completed',
@@ -66,6 +85,7 @@ const Cart = () => {
       setCustomerName('');
       setCustomerMobile('');
       setCustomerEmail('');
+      setDiscountValue(0);
 
       toast({ title: 'Order completed', description: `Receipt sent to ${customerEmail}` });
 
@@ -127,6 +147,7 @@ const Cart = () => {
             <tbody>${itemsHtml}</tbody>
           </table>
           <p>Subtotal: ₹${order?.subtotal.toFixed(2)}</p>
+          <p>Discount: -₹${order?.discountAmount.toFixed(2)} (${order?.discountType === "percent" ? order?.discountValue + "%" : "₹"})</p>
           <p>GST (18%): ₹${order?.tax.toFixed(2)}</p>
           <p class="total">TOTAL: ₹${order?.total.toFixed(2)}</p>
         </body>
@@ -182,19 +203,41 @@ const Cart = () => {
               <Separator className="mt-4" />
               <Button variant="outline" onClick={clearCart}>Clear Cart</Button>
               <div className="flex gap-2">
-                <Button variant="outline" onClick={() => handlePrint({ items: cart, customerName, customerMobile, customerEmail, subtotal, tax, total }, "a4")}><Printer className="w-4 h-4 mr-2" /> Print A4</Button>
-                <Button variant="outline" onClick={() => handlePrint({ items: cart, customerName, customerMobile, customerEmail, subtotal, tax, total }, "pos")}><Printer className="w-4 h-4 mr-2" /> Print 80mm</Button>
+                <Button variant="outline" onClick={() => handlePrint({ items: cart, customerName, customerMobile, customerEmail, subtotal, discountType, discountValue, discountAmount, afterDiscount, tax, total }, "a4")}><Printer className="w-4 h-4 mr-2" /> Print A4</Button>
+                <Button variant="outline" onClick={() => handlePrint({ items: cart, customerName, customerMobile, customerEmail, subtotal, discountType, discountValue, discountAmount, afterDiscount, tax, total }, "pos")}><Printer className="w-4 h-4 mr-2" /> Print 80mm</Button>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        {/* ✅ Order Summary above Customer Info */}
+        {/* Order Summary + Customer Info */}
         <div className="space-y-4">
           <Card>
             <CardHeader><CardTitle>Order Summary</CardTitle></CardHeader>
             <CardContent className="space-y-2">
               <div className="flex justify-between"><span>Subtotal</span><span>₹ {subtotal.toFixed(2)}</span></div>
+
+              {/* Discount */}
+              <div className="flex items-center gap-2">
+              <select
+                className="border rounded px-2 py-1 bg-black text-white border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={discountType}
+                onChange={(e) => setDiscountType(e.target.value as "percent" | "value")}
+              >
+                <option value="percent">%</option>
+                <option value="value">₹</option>
+              </select>
+
+                <Input
+                  type="number"
+                  placeholder="Discount"
+                  value={discountValue}
+                  onChange={(e) => setDiscountValue(Number(e.target.value))}
+                />
+              </div>
+
+              <div className="flex justify-between"><span>Discount</span><span>- ₹ {discountAmount.toFixed(2)}</span></div>
+
               <div className="flex justify-between"><span>GST (18%)</span><span>₹ {tax.toFixed(2)}</span></div>
               <Separator />
               <div className="flex justify-between font-semibold text-lg"><span>Total</span><span>₹ {total.toFixed(2)}</span></div>

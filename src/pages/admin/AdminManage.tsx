@@ -33,7 +33,8 @@ const AdminManage = () => {
   const [loading, setLoading] = useState(true);
   // Form states
   const [productForm, setProductForm] = useState({ name: '', description: '', price: '', categoryId: '', stock: '' });
-  const [gameForm, setGameForm] = useState({ title: '', description: '', price: '', categoryId: '', genre: '' });
+  const [gameForm, setGameForm] = 
+  useState({ title: '', description: '', price: '', categoryId: '', genre: '' });
   const [categoryForm, setCategoryForm] = useState({ name: '', description: '' });
   
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -45,6 +46,8 @@ const AdminManage = () => {
   const [isCategoryDialogOpen, setIsCategoryDialogOpen] = useState(false);
    const [categories1, setCategories] = useState([]);
    const [gamess, setGames] = useState([]);
+   const [wonpackage, setwonPackage] = useState([]);
+   const [annualpackage, setannualPackage] = useState([]);
    const [products, setProduct] = useState([]);
 
  const fetchData = async () => {
@@ -75,25 +78,66 @@ const AdminManage = () => {
           }
     };
   
- const fetchgameData = async () => {
-      try {
-        const res = await listGames(); // If no ID needed
-        console.log("games",res.data.data);
-        // setGameForm(res.data.data); // Adjust based on API response
-        setGames(res.data.data); // Adjust based on API response
-      } catch (err) {
-        console.error("Failed to fetch categories", err);
-      }
-      finally{
-            setLoading(false);
-          }
-    };  
+
+
+const fetchgameData = async (genre) => {
+  try {
+    // ✅ forward optional genre to listGames
+     const res = await listGames(undefined, genre);
+  
+    console.log("single mode", res.data.data);
+
+    // setGameForm(res.data.data); // Adjust if you need a single record
+    setGames(res.data.data);
+  } catch (err) {
+    console.error("Failed to fetch categories", err);
+  } finally {
+    setLoading(false);
+  }
+};
+
+
+const fetchwonpackages = async (genre) => {
+  try {
+
+    console.log("Dsdds",genre);
+    // ✅ forward optional genre to listGames
+    const res = await listGames(undefined, genre);
+    console.log("fetchwonpackages", res.data.data);
+
+    // setGameForm(res.data.data); // Adjust if you need a single record
+    setwonPackage(res.data.data);
+  } catch (err) {
+    console.error("Failed to fetch categories", err);
+  } finally {
+    setLoading(false);
+  }
+};
+
+const fetchannualpackages = async (genre) => {
+  try {
+
+    console.log("Dsdds",genre);
+    // ✅ forward optional genre to listGames
+    const res = await listGames(undefined, genre);
+    console.log("fetchannualpackages", res.data.data);
+
+    // setGameForm(res.data.data); // Adjust if you need a single record
+    setannualPackage(res.data.data);
+  } catch (err) {
+    console.error("Failed to fetch categories", err);
+  } finally {
+    setLoading(false);
+  }
+};
 
     useEffect(() => {
    
 
     fetchData();
-    fetchgameData();
+    fetchgameData('Single Mode');
+    fetchwonpackages('Won Package');
+    fetchannualpackages('Annual Package')
     fetchProductData();
   }, []);
 
@@ -103,7 +147,7 @@ const AdminManage = () => {
 
   // Product handlers
   const handleSaveProduct = async() => {
-    if (!productForm.name || !productForm.price || !productForm.categoryId) {
+    if (!productForm.name || !productForm.price ) {
       toast({ title: "Missing fields", description: "Please fill in all required fields", variant: "destructive" });
       return;
     }
@@ -122,16 +166,31 @@ const AdminManage = () => {
     if (editingProduct) {
       // updateProduct(editingProduct.id, productData);
       const res= await updateProducts(editingProduct.id, productData);
-      console.log("update product",res);
-      fetchProductData();
-      toast({ title: "Product updated", description: `${productForm.name} has been updated` });
+
+      if(res.status){
+         console.log("update product",res);
+        fetchProductData();
+        toast({ title: "Product updated", description: `${productForm.name} has been updated` });
+      }else{
+           console.log("update product",res);
+              toast({ title: res.message, description: res.message, variant: "destructive" });
+      }
+     
     } else {
       // addProduct(productData);
 
        const res=await addNewProduct(productData);
-       console.log("product add res",res);
-       fetchProductData();
-      toast({ title: "Product added", description: `${productForm.name} has been added` });
+
+       if(res.data.status){
+        console.log("product add res",res);
+        fetchProductData();
+        toast({ title: "Product added", description: `${res.data.message}` });
+       }else{
+          
+        // toast({ title: "Product added", description: `${productForm.name} has been added` });
+           toast({ title: res.data.message, description: res.data.message, variant: "destructive" });
+       }
+       
     }
 
     setProductForm({ name: '', description: '', price: '', categoryId: '', stock: '' });
@@ -164,7 +223,7 @@ const AdminManage = () => {
   };
 
   // Game handlers
-  const handleSaveGame = async () => {
+  const handleSaveGame = async (typename) => {
     if (!gameForm.title || !gameForm.price || !gameForm.categoryId) {
       toast({ title: "Missing fields", description: "Please fill in all required fields", variant: "destructive" });
       return;
@@ -177,7 +236,7 @@ const AdminManage = () => {
       price: parseFloat(gameForm.price),
       categoryId: gameForm.categoryId,
       category: category?.name || '',
-      genre: gameForm.genre,
+      genre: typename,
       image: '/placeholder.svg'
     };
 
@@ -185,8 +244,11 @@ const AdminManage = () => {
       
       // updateGame(editingGame.id, gameData);
       const res = await updategames(editingGame.id, gameData);
-
-      fetchgameData();
+     
+        fetchwonpackages('Won Package');
+        fetchgameData('Single Mode');
+       fetchannualpackages('Annual Package')
+      // fetchgameData();
       console.log("update game res",res);
 
 
@@ -194,7 +256,12 @@ const AdminManage = () => {
     } else {
       // addGame(gameData);
      const res = await addNewGame(gameData);
-     fetchgameData();
+  
+ 
+      fetchwonpackages('Won Package');
+    fetchgameData('Single Mode');
+    fetchannualpackages('Annual Package')
+    //  console.log("add game res",res);
      console.log("add game res",res);
       toast({ title: "Game added", description: `${gameForm.title} has been added` });
     }
@@ -208,7 +275,9 @@ const AdminManage = () => {
     // deleteGame(game.id);
 
     const res=await deletegames(game.id);
-     fetchgameData();
+     fetchwonpackages('Won Package');
+    fetchgameData('Single Mode');
+     fetchannualpackages('Annual Package')
     console.log("game delete response",res);
     toast({ title: "Game deleted", description: `${game.title} has been removed` });
   };
@@ -303,7 +372,255 @@ const AdminManage = () => {
           <TabsTrigger value="products">Products</TabsTrigger>
           <TabsTrigger value="games">Games</TabsTrigger>
           <TabsTrigger value="categories">Categories</TabsTrigger>
+          <TabsTrigger value="offers">Won Packages</TabsTrigger>
+          <TabsTrigger value="AnnualPackages">Annual Packages</TabsTrigger>
         </TabsList>
+
+       <TabsContent value="offers" className="space-y-4">
+          <div className="flex justify-between items-center">
+            <h2 className="text-xl font-semibold">Won Packages ({wonpackage.length})</h2>
+            <Dialog open={isGameDialogOpen} onOpenChange={setIsGameDialogOpen}>
+              <DialogTrigger asChild>
+                <Button onClick={() => openGameDialog()}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Package
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>{editingGame ? 'Edit Game' : 'Add New Game'}</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="game-title">Package Title</Label>
+                    <Input
+                      id="game-title"
+                      value={gameForm.title}
+                      onChange={(e) => setGameForm({...gameForm, title: e.target.value})}
+                      placeholder="Enter game title"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="game-description">Description</Label>
+                    <Textarea
+                      id="game-description"
+                      value={gameForm.description}
+                      onChange={(e) => setGameForm({...gameForm, description: e.target.value})}
+                      placeholder="Enter game description"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="game-price">Price</Label>
+                      <Input
+                        id="game-price"
+                        type="number"
+                        step="0.01"
+                        value={gameForm.price}
+                        onChange={(e) => setGameForm({...gameForm, price: e.target.value})}
+                        placeholder="0.00"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="game-genre">Genre</Label>
+                      <Input
+                        id="game-genre"
+                        value="Won Packages"
+                        // onChange={(e) => setGameForm({...gameForm, genre: e.target.value})}
+                        placeholder="Action, RPG, etc."
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="game-category">Category </Label>
+                    
+                  <Select
+                      value={(gameForm.categoryId ?? '')} 
+                      onValueChange={(value) =>
+                        setGameForm({ ...gameForm, categoryId: value })
+                      }
+                    >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select category" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {categories1.map((category) => (
+                              <SelectItem key={category.id} value={category.id}>
+                                {category.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+
+
+                  </div>
+                  <Button onClick={()=>handleSaveGame("Won Package")} className="w-full">
+                    {editingGame ? 'Update Game' : 'Add Game'}
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {wonpackage.map(game => (
+              <Card key={game.id}>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-lg">{game.title}</CardTitle>
+                  <CardDescription className="text-sm">{game.description}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    <div className="flex justify-between">
+                      <span>Price:</span>
+                      <span className="font-semibold">$ {Number(game.price || 0).toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Genre:</span>
+                      <span>{game.genre}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Category:</span>
+                      <span className="text-sm">{game.category.name}</span>
+                    </div>
+                  </div>
+                  <div className="flex gap-2 mt-4">
+                    <Button variant="outline" size="sm" onClick={() => openGameDialog(game)}>
+                      <Edit className="w-4 h-4" />
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => handleDeleteGame(game)}>
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+
+          <TabsContent value="AnnualPackages" className="space-y-4">
+          <div className="flex justify-between items-center">
+            <h2 className="text-xl font-semibold">Annual Packages ({annualpackage.length})</h2>
+            <Dialog open={isGameDialogOpen} onOpenChange={setIsGameDialogOpen}>
+              <DialogTrigger asChild>
+                <Button onClick={() => openGameDialog()}>
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Annual Package
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>{editingGame ? 'Edit Game' : 'Add New Game'}</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="game-title">Package Title</Label>
+                    <Input
+                      id="game-title"
+                      value={gameForm.title}
+                      onChange={(e) => setGameForm({...gameForm, title: e.target.value})}
+                      placeholder="Enter game title"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="game-description">Description</Label>
+                    <Textarea
+                      id="game-description"
+                      value={gameForm.description}
+                      onChange={(e) => setGameForm({...gameForm, description: e.target.value})}
+                      placeholder="Enter game description"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="game-price">Price</Label>
+                      <Input
+                        id="game-price"
+                        type="number"
+                        step="0.01"
+                        value={gameForm.price}
+                        onChange={(e) => setGameForm({...gameForm, price: e.target.value})}
+                        placeholder="0.00"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="game-genre">Genre</Label>
+                      <Input
+                        id="game-genre"
+                        value="Annual Package"
+                        // onChange={(e) => setGameForm({...gameForm, genre: e.target.value})}
+                        placeholder="Action, RPG, etc."
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="game-category">Category </Label>
+                    
+                  <Select
+                      value={(gameForm.categoryId ?? '')} 
+                      onValueChange={(value) =>
+                        setGameForm({ ...gameForm, categoryId: value })
+                      }
+                    >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select category" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {categories1.map((category) => (
+                              <SelectItem key={category.id} value={category.id}>
+                                {category.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+
+
+                  </div>
+                  <Button onClick={()=>handleSaveGame("Annual Package")} className="w-full">
+                    {editingGame ? 'Update Game' : 'Add Game'}
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {annualpackage.map(game => (
+              <Card key={game.id}>
+                <CardHeader className="pb-3">
+                  <CardTitle className="text-lg">{game.title}</CardTitle>
+                  <CardDescription className="text-sm">{game.description}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    <div className="flex justify-between">
+                      <span>Price:</span>
+                      <span className="font-semibold">$ {Number(game.price || 0).toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Genre:</span>
+                      <span>{game.genre}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Category:</span>
+                      <span className="text-sm">{game.category.name}</span>
+                    </div>
+                  </div>
+                  <div className="flex gap-2 mt-4">
+                    <Button variant="outline" size="sm" onClick={() => openGameDialog(game)}>
+                      <Edit className="w-4 h-4" />
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => handleDeleteGame(game)}>
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </TabsContent>
+     
+
 
         <TabsContent value="products" className="space-y-4">
           <div className="flex justify-between items-center">
@@ -361,7 +678,7 @@ const AdminManage = () => {
                       />
                     </div>
                   </div>
-                  <div className="space-y-2">
+                  {/* <div className="space-y-2">
                     <Label htmlFor="product-category">Category</Label>
                     <Select value={productForm.categoryId} onValueChange={(value) => setProductForm({...productForm, categoryId: value})}>
                       <SelectTrigger>
@@ -375,7 +692,7 @@ const AdminManage = () => {
                         ))}
                       </SelectContent>
                     </Select>
-                  </div>
+                  </div> */}
                   <Button onClick={handleSaveProduct} className="w-full">
                     {editingProduct ? 'Update Product' : 'Add Product'}
                   </Button>
@@ -389,7 +706,7 @@ const AdminManage = () => {
               <Card key={product.id}>
                 <CardHeader className="pb-3">
                   <CardTitle className="text-lg">{product.name}</CardTitle>
-                  <CardDescription className="text-sm">{product.description}</CardDescription>
+                  {/* <CardDescription className="text-sm">{product.description}</CardDescription> */}
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2">
@@ -401,10 +718,10 @@ const AdminManage = () => {
                       <span>Stock:</span>
                       <span>{product.stock}</span>
                     </div>
-                    <div className="flex justify-between">
+                    {/* <div className="flex justify-between">
                       <span>Category:</span>
                       <span className="text-sm">{product.category?.name}</span>
-                    </div>
+                    </div> */}
                   </div>
                   <div className="flex gap-2 mt-4">
                     <Button variant="outline" size="sm" onClick={() => openProductDialog(product)}>
@@ -469,8 +786,8 @@ const AdminManage = () => {
                       <Label htmlFor="game-genre">Genre</Label>
                       <Input
                         id="game-genre"
-                        value={gameForm.genre}
-                        onChange={(e) => setGameForm({...gameForm, genre: e.target.value})}
+                        value='Single Mode'
+                        // onChange={(e) => setGameForm({...gameForm, genre: e.target.value})}
                         placeholder="Action, RPG, etc."
                       />
                     </div>
@@ -484,21 +801,21 @@ const AdminManage = () => {
                         setGameForm({ ...gameForm, categoryId: value })
                       }
                     >
-  <SelectTrigger>
-    <SelectValue placeholder="Select category" />
-  </SelectTrigger>
-  <SelectContent>
-    {categories1.map((category) => (
-      <SelectItem key={category.id} value={category.id}>
-        {category.name}
-      </SelectItem>
-    ))}
-  </SelectContent>
-</Select>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select category" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {categories1.map((category) => (
+                              <SelectItem key={category.id} value={category.id}>
+                                {category.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
 
 
                   </div>
-                  <Button onClick={handleSaveGame} className="w-full">
+                  <Button onClick={()=>handleSaveGame('Single Mode')} className="w-full">
                     {editingGame ? 'Update Game' : 'Add Game'}
                   </Button>
                 </div>

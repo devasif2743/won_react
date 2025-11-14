@@ -80,6 +80,8 @@ const Games = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [categories1, setcategories] = useState<AnyCategory[]>([]);
   const [gamess, setGames] = useState<Game[]>([]);
+  const [wongamess, setwonGames] = useState<Game[]>([]);
+  const [anualgamess, setanualGames] = useState<Game[]>([]);
 
   // slot modal state
   const [slotDialogOpen, setSlotDialogOpen] = useState(false);
@@ -116,7 +118,32 @@ const Games = () => {
   const fetchGames = async () => {
     try {
       const res = await listGames();
+      console.log("All Games",res);
       setGames(res?.data?.data || []);
+    } catch (err) {
+      console.error('Failed to fetch games', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+   const fetchwonGames = async (genre) => {
+    try {
+      const res = await listGames(undefined, genre);
+      console.log("Won Packages Games",res);
+      setwonGames(res?.data?.data || []);
+    } catch (err) {
+      console.error('Failed to fetch games', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+   const fetchannualGames = async (genre) => {
+    try {
+      const res = await listGames(undefined, genre);
+      console.log("Annual Packages Games",res);
+      setanualGames(res?.data?.data || []);
     } catch (err) {
       console.error('Failed to fetch games', err);
     } finally {
@@ -126,6 +153,8 @@ const Games = () => {
 
   useEffect(() => {
     fetchCategories();
+    fetchwonGames('Won Package')
+    fetchannualGames('Annual Package')
     fetchGames();
   }, []);
 
@@ -135,6 +164,31 @@ const Games = () => {
 
   const getFilteredGames = (categoryId?: string) => {
     return gamess.filter((game) => {
+      const matchesSearch =
+        (game.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (game.description || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (game.genre || '').toLowerCase().includes(searchTerm.toLowerCase());
+
+      const matchesCategory = !categoryId || String(game.categories_id) === String(categoryId);
+      return matchesSearch && matchesCategory;
+    });
+  };
+
+    const getFilteredwonpackageGames = (categoryId?: string) => {
+    return wongamess.filter((game) => {
+      const matchesSearch =
+        (game.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (game.description || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (game.genre || '').toLowerCase().includes(searchTerm.toLowerCase());
+
+      const matchesCategory = !categoryId || String(game.categories_id) === String(categoryId);
+      return matchesSearch && matchesCategory;
+    });
+  };
+
+
+   const getFilteredannulpackageGames = (categoryId?: string) => {
+    return anualgamess.filter((game) => {
       const matchesSearch =
         (game.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
         (game.description || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -214,8 +268,16 @@ const Games = () => {
         <div className="w-full overflow-x-auto">
           <TabsList className="flex w-full min-w-max bg-gradient-cyber border border-primary/20 p-1 gap-1">
             <TabsTrigger value="all" className="font-tech font-semibold text-xs sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground px-3 py-2 min-w-fit whitespace-nowrap">
-              ALL GAMES
+              ALL GAMES 
             </TabsTrigger>
+              <TabsTrigger value="Won_Packages" className="font-tech font-semibold text-xs sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground px-3 py-2 min-w-fit whitespace-nowrap">
+              Won Packages 
+            </TabsTrigger>
+
+              <TabsTrigger value="Annual_Packages" className="font-tech font-semibold text-xs sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground px-3 py-2 min-w-fit whitespace-nowrap">
+              Annual Packages 
+            </TabsTrigger>
+            
             {gameCategories.map((category: AnyCategory) => (
               <TabsTrigger key={category.id} value={String(category.id)} className="font-tech font-semibold text-xs sm:text-sm data-[state=active]:bg-primary data-[state=active]:text-primary-foreground px-3 py-2 min-w-fit whitespace-nowrap">
                 {String(category.name).replace(' Games', '').toUpperCase()}
@@ -227,6 +289,20 @@ const Games = () => {
         <TabsContent value="all" className="mt-4 sm:mt-6">
           {(() => {
             const allGames = getFilteredGames();
+            return allGames.length > 0 ? renderGamesGrid(allGames, handleOpenSlotDialog) : <EmptyState />;
+          })()}
+        </TabsContent>
+
+          <TabsContent value="Won_Packages" className="mt-4 sm:mt-6">
+          {(() => {
+            const allGames = getFilteredwonpackageGames();
+            return allGames.length > 0 ? renderGamesGrid(allGames, handleOpenSlotDialog) : <EmptyState />;
+          })()}
+        </TabsContent>
+
+         <TabsContent value="Annual_Packages" className="mt-4 sm:mt-6">
+          {(() => {
+            const allGames = getFilteredannulpackageGames();
             return allGames.length > 0 ? renderGamesGrid(allGames, handleOpenSlotDialog) : <EmptyState />;
           })()}
         </TabsContent>
@@ -273,7 +349,7 @@ const Games = () => {
 };
 
 // Reusable renderer
-const renderGamesGrid = (games: Game[], handleOpen: (game: Game) => void) => (
+const renderGamesGrid_old = (games: Game[], handleOpen: (game: Game) => void) => (
   <div className="grid gap-3 sm:gap-4 lg:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
     {games.map(game => (
       <Card key={game.id} className="flex flex-col bg-gradient-cyber border-primary/20 hover:border-primary/40 transition-colors">
@@ -304,6 +380,43 @@ const renderGamesGrid = (games: Game[], handleOpen: (game: Game) => void) => (
     ))}
   </div>
 );
+
+const renderGamesGrid = (games: Game[], handleOpen: (game: Game) => void) => (
+  <div className="grid gap-2 sm:gap-3 lg:gap-4 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+    {games.map(game => (
+      <Card 
+        key={game.id} 
+        className="flex flex-col border border-border hover:border-primary/40 transition-colors bg-card"
+      >
+        <CardHeader className="p-3">
+          <div className="flex items-center justify-center mb-2">
+            <Gamepad2 className="w-6 h-6 text-primary" />
+          </div>
+          <CardTitle className="text-sm font-semibold line-clamp-1">{game.title}</CardTitle>
+          <CardDescription className="text-xs line-clamp-2 text-muted-foreground">{game.description}</CardDescription>
+        </CardHeader>
+
+        <CardContent className="p-3 flex flex-col justify-between flex-1">
+          <div className="space-y-1">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-bold text-primary">₹{Number(game.price || 0).toFixed(2)}</span>
+              <Badge variant="secondary" className="text-[10px]">{game?.category?.name || 'Unknown'}</Badge>
+            </div>
+            <div className="flex items-center gap-1">
+              <span className="text-[10px] text-muted-foreground">Genre:</span>
+              <Badge variant="outline" className="text-[10px]">{game.genre}</Badge>
+            </div>
+          </div>
+
+          <Button size="sm" className="w-full mt-2 text-xs" onClick={() => handleOpen(game)}>
+            <ShoppingCart className="w-3 h-3 mr-1" /> Add
+          </Button>
+        </CardContent>
+      </Card>
+    ))}
+  </div>
+);
+
 
 const EmptyState = () => (
   <Card>

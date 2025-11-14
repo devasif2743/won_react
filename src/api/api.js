@@ -2,7 +2,7 @@ import axios from "axios";
 // import Swal from "sweetalert2";
 // http://192.168.29.83:8000/api/web-login
 const api=axios.create({
-   //  baseURL:'http://192.168.31.221:8000/api',
+   //  baseURL:'http://192.168.1.6:8003/api',
    //  baseURL:'http://127.0.0.1:8000/api',
     baseURL:'https://api.nearbydoctors.in/public/api',
      headers: {
@@ -90,11 +90,26 @@ export const addNewGame= async (payload)=>{
      return response;
 }
 
-export const listGames = async (id) => {
-  const endpoint = id ? `admin/list-game/${id}` : 'admin/list-game';
+// export const listGames = async (id) => {
+//   const endpoint = id ? `admin/list-game/${id}` : 'admin/list-game';
+//   const response = await api.get(endpoint);  
+//   return response;
+// };
+
+export const listGames = async (id, genre) => {
+  // build the base endpoint
+  let endpoint = id ? `admin/list-game/${id}` : 'admin/list-game';
+
+  // ✅ add optional genre filter if present
+  if (genre) {
+    const query = `?genre=${encodeURIComponent(genre)}`;
+    endpoint += id ? query : query; // works whether id exists or not
+  }
+
   const response = await api.get(endpoint);
   return response;
 };
+
 
 
 
